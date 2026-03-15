@@ -17,17 +17,16 @@ class ItemDB(Base):
     name = Column(String)
     description = Column(String)
 
-# Buat tabel di file test.db
 Base.metadata.create_all(bind=engine)
 
-# 3. SCHEMA PYDANTIC (Validasi Output sesuai instruksi)
+# 3. SCHEMA PYDANTIC
 class ItemSchema(BaseModel):
     id: int
     name: str
     description: str
 
     class Config:
-        from_attributes = True # Agar Pydantic bisa baca data dari SQLAlchemy
+        from_attributes = True 
 
 # 4. INSTANSI FASTAPI
 app = FastAPI()
@@ -53,7 +52,6 @@ def read_item(item_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Item tidak ditemukan")
     return item
 
-# Tambahkan ini di main.py agar bisa input data lewat browser
 @app.post("/items/", response_model=ItemSchema)
 def create_item(item: ItemSchema, db: Session = Depends(get_db)):
     db_item = ItemDB(id=item.id, name=item.name, description=item.description)
